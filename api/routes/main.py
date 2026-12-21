@@ -1,0 +1,78 @@
+from fastapi import APIRouter
+from loguru import logger
+from pydantic import BaseModel
+
+from api.routes.auth import router as auth_router
+from api.routes.credentials import router as credentials_router
+from api.routes.folder import router as folder_router
+from api.routes.knowledge_base import router as knowledge_base_router
+from api.routes.local_storage import router as local_storage_router
+from api.routes.node_types import router as node_types_router
+from api.routes.organization_usage import router as organization_usage_router
+from api.routes.public_download import router as public_download_router
+from api.routes.public_embed import router as public_embed_router
+from api.routes.s3_signed_url import router as s3_router
+from api.routes.tool import router as tool_router
+from api.routes.turn_credentials import router as turn_credentials_router
+from api.routes.user import router as user_router
+from api.routes.webrtc_signaling import router as webrtc_signaling_router
+from api.routes.workflow import router as workflow_router
+from api.routes.workflow_embed import router as workflow_embed_router
+from api.routes.workflow_recording import router as workflow_recording_router
+
+router = APIRouter(
+    tags=["main"],
+    responses={404: {"description": "Not found"}},
+)
+
+router.include_router(auth_router)
+router.include_router(user_router)
+router.include_router(organization_usage_router)
+router.include_router(workflow_router)
+router.include_router(folder_router)
+router.include_router(knowledge_base_router)
+router.include_router(node_types_router)
+router.include_router(tool_router)
+router.include_router(credentials_router)
+router.include_router(workflow_recording_router)
+router.include_router(workflow_embed_router)
+router.include_router(public_embed_router)
+router.include_router(webrtc_signaling_router)
+router.include_router(turn_credentials_router)
+router.include_router(s3_router)
+router.include_router(public_download_router)
+router.include_router(local_storage_router)
+
+
+class HealthResponse(BaseModel):
+    status: str
+    version: str
+    backend_api_endpoint: str
+    deployment_mode: str
+    auth_provider: str
+    turn_enabled: bool
+    force_turn_relay: bool
+
+
+@router.get("/health", response_model=HealthResponse)
+async def health() -> HealthResponse:
+    from api.constants import (
+        APP_VERSION,
+        AUTH_PROVIDER,
+        DEPLOYMENT_MODE,
+        FORCE_TURN_RELAY,
+        TURN_SECRET,
+    )
+    from api.utils.common import get_backend_endpoints
+
+    logger.debug("Health endpoint called")
+    backend_endpoint, _ = await get_backend_endpoints()
+    return HealthResponse(
+        status="ok",
+        version=APP_VERSION,
+        backend_api_endpoint=backend_endpoint,
+        deployment_mode=DEPLOYMENT_MODE,
+        auth_provider=AUTH_PROVIDER,
+        turn_enabled=bool(TURN_SECRET),
+        force_turn_relay=FORCE_TURN_RELAY,
+    )
