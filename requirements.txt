@@ -1,11 +1,12 @@
-# Root Python requirements for Dograh.
-# Use Python 3.12 or 3.13.
+
+# Root Python requirements for Dograh
+# Recommended Python: 3.12 or 3.13
 
 # Backend dependencies
 -r api/requirements.txt
 
-# Package dependencies for pipecat used by the API
-pipecat-ai[anthropic,cartesia,deepgram,openai,elevenlabs,groq,google,azure,sarvam,soundfile,silero,webrtc,speechmatics,openrouter,camb,mcp,gladia,assemblyai,rime,minimax,ultravox,xai,tracing]>=1.19.0,<2
+# Pipecat and supported integrations
+pipecat-ai[anthropic,assemblyai,azure,camb,cartesia,deepgram,elevenlabs,gladia,google,groq,mcp,minimax,openai,openrouter,rime,sarvam,silero,soundfile,speechmatics,tracing,ultravox,webrtc,xai]>=1.19.0,<2
 
-# Dev dependencies are installed separately:
-# pip install -r api/requirements.dev.txt
+# Development dependencies are installed separately:
+# python -m pip install -r api/requirements.dev.txt

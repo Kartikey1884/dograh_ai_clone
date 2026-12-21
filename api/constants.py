@@ -7,7 +7,7 @@ from api.enums import Environment
 
 APP_ROOT_DIR: Path = Path(__file__).resolve().parent
 
-load_dotenv(dotenv_path=APP_ROOT_DIR / ".env", override=True)
+load_dotenv(dotenv_path=APP_ROOT_DIR / ".env", override=False)
 
 ENVIRONMENT = os.getenv("ENVIRONMENT", Environment.LOCAL.value)
 

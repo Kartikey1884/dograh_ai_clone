@@ -193,6 +193,7 @@ class KnowledgeBaseClient(BaseDBClient):
             doc.is_active = False
             doc.updated_at = datetime.now(UTC)
             await session.commit()
+            await session.refresh(doc)
             return doc
 
     async def get_knowledge_base_chunks_for_document(

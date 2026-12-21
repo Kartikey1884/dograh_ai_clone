@@ -12,7 +12,7 @@ from api.tasks.function_names import FunctionNames
 
 setup_logging()
 
-from arq import create_pool
+from arq import create_pool, func
 from arq.connections import ArqRedis, RedisSettings
 
 from api.tasks.process_document import process_knowledge_base_document_task
@@ -49,7 +49,10 @@ class WorkerSettings:
         run_integrations_post_workflow_run,
         upload_voicemail_audio_to_s3,
         process_workflow_completion,
-        process_knowledge_base_document_task,
+        func(
+            process_knowledge_base_document_task,
+            name=FunctionNames.PROCESS_KNOWLEDGE_BASE_DOCUMENT,
+        ),
     ]
     cron_jobs = []
     redis_settings = REDIS_SETTINGS
@@ -113,10 +116,24 @@ async def _run_task_locally(function_name: str, *args) -> None:
         logger.error(f"Local background task '{function_name}' failed: {exc}")
 
 
+async def _has_active_arq_worker(redis: ArqRedis) -> bool:
+    """Return True if an ARQ worker has an active health-check key in Redis."""
+    try:
+        return bool(await redis.exists("arq:queue:health-check"))
+    except Exception:
+        return False
+
+
 async def enqueue_job(function_name: str, *args) -> None:
     """Enqueue an ARQ background job, falling back to an in-process asyncio task."""
     try:
         redis = await get_arq_redis()
+        if not await _has_active_arq_worker(redis):
+            logger.info(
+                f"No active ARQ worker detected for '{function_name}'; running in-process"
+            )
+            asyncio.create_task(_run_task_locally(function_name, *args))
+            return
         await redis.enqueue_job(function_name, *args)
     except Exception as exc:
         logger.warning(
